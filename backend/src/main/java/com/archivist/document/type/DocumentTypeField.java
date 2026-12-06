@@ -1,4 +1,4 @@
-package com.archivist.document;
+package com.archivist.document.type;
 
 import jakarta.persistence.*;
 import java.util.ArrayList;

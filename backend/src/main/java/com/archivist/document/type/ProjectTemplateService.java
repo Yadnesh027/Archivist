@@ -1,4 +1,4 @@
-package com.archivist.document;
+package com.archivist.document.type;
 
 import com.archivist.project.Project;
 import org.springframework.stereotype.Service;

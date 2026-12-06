@@ -1,4 +1,4 @@
-package com.archivist.document;
+package com.archivist.document.type;
 
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
