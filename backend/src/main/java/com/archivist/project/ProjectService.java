@@ -8,16 +8,20 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import com.archivist.document.ProjectTemplateService;
 
 @Service
 public class ProjectService {
 
     private final ProjectRepository projects;
     private final UserRepository users;
+    private final ProjectTemplateService templates;
 
-    public ProjectService(ProjectRepository projects, UserRepository users) {
+    public ProjectService(ProjectRepository projects, UserRepository users,
+                          ProjectTemplateService templates) {
         this.projects = projects;
         this.users = users;
+        this.templates = templates;
     }
 
     @Transactional
@@ -26,7 +30,9 @@ public class ProjectService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
         Project project = new Project(
                 request.name().trim(), cleanDescription(request.description()), owner);
-        return ProjectResponse.from(projects.saveAndFlush(project));
+        Project saved = projects.saveAndFlush(project);
+        templates.createDefaultTypes(saved);
+        return ProjectResponse.from(saved);
     }
 
     @Transactional(readOnly = true)
