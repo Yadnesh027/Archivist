@@ -1,17 +1,15 @@
 package com.archivist.document;
 
+import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
-
-import jakarta.validation.Valid;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
+@RequestMapping("/api")
 @RestController
-@RequestMapping("/api/projects/{projectId}/documents")
 public class DocumentController {
 
     private final DocumentService documents;
@@ -20,26 +18,47 @@ public class DocumentController {
         this.documents = documents;
     }
 
-    @PostMapping("/types/{typeId}")
+    @PostMapping("/projects/{projectId}/documents")
     @ResponseStatus(HttpStatus.CREATED)
     public DocumentResponse create(
             @AuthenticationPrincipal Jwt jwt,
             @PathVariable UUID projectId,
-            @PathVariable UUID typeId,
             @Valid @RequestBody CreateDocumentRequest request) {
-
-        UUID userId = UUID.fromString(jwt.getSubject());
-
-        return documents.create(userId, projectId, typeId, request);
+        return documents.create(userId(jwt), projectId, request);
     }
 
-    @GetMapping
-    public List<DocumentResponse> list(
+    @GetMapping("/projects/{projectId}/documents")
+    public List<DocumentSummary> list(
             @AuthenticationPrincipal Jwt jwt,
-            @PathVariable UUID projectId) {
+            @PathVariable UUID projectId,
+            @RequestParam(name = "typeId", required = false) UUID typeId) {
+        return documents.list(userId(jwt), projectId, typeId);
+    }
 
-        UUID userId = UUID.fromString(jwt.getSubject());
+    @GetMapping("/documents/{documentId}")
+    public DocumentResponse get(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID documentId) {
+        return documents.get(userId(jwt), documentId);
+    }
 
-        return documents.list(userId, projectId);
+    @PatchMapping("/documents/{documentId}")
+    public DocumentResponse update(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID documentId,
+            @Valid @RequestBody UpdateDocumentRequest request) {
+        return documents.update(userId(jwt), documentId, request);
+    }
+
+    @DeleteMapping("/documents/{documentId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID documentId) {
+        documents.delete(userId(jwt), documentId);
+    }
+
+    private UUID userId(Jwt jwt) {
+        return UUID.fromString(jwt.getSubject());
     }
 }
