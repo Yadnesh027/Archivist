@@ -1,5 +1,5 @@
 
-package com.archivist.document;
+package com.archivist.common;
 
 public class ValidationFailedException extends RuntimeException {
 

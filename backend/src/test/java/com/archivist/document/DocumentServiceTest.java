@@ -9,6 +9,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import com.archivist.common.ValidationFailedException;
 import com.archivist.document.type.DocumentType;
 import com.archivist.document.type.DocumentTypeFieldRepository;
 import com.archivist.document.type.DocumentTypeRepository;

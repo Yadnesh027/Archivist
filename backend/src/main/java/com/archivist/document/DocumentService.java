@@ -1,5 +1,6 @@
 package com.archivist.document;
 
+import com.archivist.common.ValidationFailedException;
 import com.archivist.document.type.DocumentType;
 import com.archivist.document.type.DocumentTypeField;
 import com.archivist.document.type.DocumentTypeFieldRepository;

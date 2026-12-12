@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.archivist.common.ValidationFailedException;
 import com.archivist.document.type.DocumentTypeField;
 import com.archivist.document.type.FieldKind;
 import java.util.HashMap;
