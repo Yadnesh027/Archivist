@@ -11,9 +11,9 @@ public record DocumentResponse(
         String title,
         Map<String, Object> metadata,
         Map<String, Object> content,
+        Long version,
         Instant createdAt,
-        Instant updatedAt
-) {
+        Instant updatedAt) {
 
     public static DocumentResponse from(Document document) {
         return new DocumentResponse(
@@ -23,8 +23,8 @@ public record DocumentResponse(
                 document.getTitle(),
                 document.getMetadata(),
                 document.getContent(),
+                document.getVersion(),
                 document.getCreatedAt(),
-                document.getUpdatedAt()
-        );
+                document.getUpdatedAt());
     }
 }

@@ -1,5 +1,6 @@
 package com.archivist.document;
 
+import com.archivist.common.ConflictException;
 import com.archivist.common.ValidationFailedException;
 import com.archivist.document.type.DocumentType;
 import com.archivist.document.type.DocumentTypeField;
@@ -7,6 +8,7 @@ import com.archivist.document.type.DocumentTypeFieldRepository;
 import com.archivist.document.type.DocumentTypeRepository;
 import com.archivist.project.PermissionService;
 import com.archivist.project.Project;
+import com.archivist.reference.ReferenceSyncService;
 import com.archivist.user.User;
 import com.archivist.user.UserRepository;
 import java.util.LinkedHashMap;
@@ -27,6 +29,7 @@ public class DocumentService {
     private final DocumentTypeFieldRepository fields;
     private final UserRepository users;
     private final DocumentMetadataValidator metadataValidator;
+    private final ReferenceSyncService referenceSync; // NEW
 
     public DocumentService(
             DocumentRepository documents,
@@ -34,13 +37,15 @@ public class DocumentService {
             DocumentTypeRepository documentTypes,
             DocumentTypeFieldRepository fields,
             UserRepository users,
-            DocumentMetadataValidator metadataValidator) {
+            DocumentMetadataValidator metadataValidator,
+            ReferenceSyncService referenceSync) { // NEW
         this.documents = documents;
         this.permissions = permissions;
         this.documentTypes = documentTypes;
         this.fields = fields;
         this.users = users;
         this.metadataValidator = metadataValidator;
+        this.referenceSync = referenceSync; // NEW
     }
 
     @Transactional
@@ -65,7 +70,13 @@ public class DocumentService {
         Document document = new Document(
                 project, type, request.title().trim(), metadata, request.content(), creator);
 
-        return DocumentResponse.from(documents.saveAndFlush(document));
+        Document saved = documents.saveAndFlush(document);
+
+        if (request.content() != null) { // NEW
+            referenceSync.sync(projectId, saved.getId(), null, request.content());
+        }
+
+        return DocumentResponse.from(saved);
     }
 
     @Transactional(readOnly = true)
@@ -84,6 +95,11 @@ public class DocumentService {
     @Transactional
     public DocumentResponse update(UUID userId, UUID documentId, UpdateDocumentRequest request) {
         Document document = findOwned(userId, documentId);
+
+        if (request.version() != null && !request.version().equals(document.getVersion())) { // NEW
+            throw new ConflictException(
+                    "The document was changed by someone else. Reload it and try again.");
+        }
 
         String title = document.getTitle();
         if (request.title() != null) {
@@ -108,14 +124,21 @@ public class DocumentService {
             metadata = metadataValidator.validate(typeFields, merged);
         }
 
-        Map<String, Object> content = document.getContent();
+        Map<String, Object> oldContent = document.getContent(); // NEW
+        Map<String, Object> content = oldContent;
         if (request.content() != null) {
             checkContentAllowed(document.getDocumentType(), request.content());
             content = request.content();
         }
 
         document.update(title, metadata, content);
-        return DocumentResponse.from(documents.saveAndFlush(document));
+        Document saved = documents.saveAndFlush(document); // NEW (kept in a variable)
+
+        if (request.content() != null) { // NEW
+            referenceSync.sync(saved.getProject().getId(), saved.getId(), oldContent, content);
+        }
+
+        return DocumentResponse.from(saved);
     }
 
     @Transactional

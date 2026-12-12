@@ -6,5 +6,11 @@ import java.util.Map;
 public record UpdateDocumentRequest(
         @Size(max = 200) String title,
         Map<String, Object> metadata,
-        Map<String, Object> content) {
+        Map<String, Object> content,
+        Long version) {
+
+    public UpdateDocumentRequest(String title, Map<String, Object> metadata,
+                                 Map<String, Object> content) {
+        this(title, metadata, content, null);
+    }
 }
