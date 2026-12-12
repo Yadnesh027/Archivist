@@ -22,6 +22,9 @@ public class Document {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    @Version
+    private Long version;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "project_id", nullable = false, updatable = false)
     private Project project;
@@ -82,6 +85,7 @@ public class Document {
     }
 
     public UUID getId() { return id; }
+    public Long getVersion() { return version; }
     public Project getProject() { return project; }
     public DocumentType getDocumentType() { return documentType; }
     public String getTitle() { return title; }
