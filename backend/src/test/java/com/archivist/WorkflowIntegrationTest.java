@@ -3,7 +3,6 @@ package com.archivist;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-import com.archivist.auth.LoginResponse;
 import com.archivist.document.DocumentResponse;
 import com.archivist.document.type.SystemKey;
 import com.archivist.document.type.TypeResponse;
@@ -12,34 +11,20 @@ import com.archivist.project.Visibility;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
-import org.junit.jupiter.api.BeforeEach;
+
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.client.RestTestClient;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(TestcontainersConfig.class)
-class WorkflowIntegrationTest {
+class WorkflowIntegrationTest extends ApiTestSupport {
 
-    private static final String PASSWORD = "password123";
     private static final String TYPE_MISMATCH =
             "typeId does not match a document type in this project";
-
-    @Value("${local.server.port}")
-    private int port;
-
-    private RestTestClient client;
-
-    @BeforeEach
-    void setUp() {
-        client = RestTestClient.bindToServer().baseUrl("http://localhost:" + port).build();
-    }
 
     // ---------- tests ----------
 
@@ -306,120 +291,5 @@ class WorkflowIntegrationTest {
         get(token, "/api/projects/{id}/types", project.id()).expectStatus().isNotFound();
     }
 
-    // ---------- helpers ----------
-
-    private String registerAndLogin(String name) {
-        String email = name.toLowerCase(Locale.ROOT) + "-" + UUID.randomUUID() + "@example.com";
-        client.post().uri("/api/auth/register")
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(Map.of("name", name, "email", email, "password", PASSWORD))
-                .exchange()
-                .expectStatus().isCreated()
-                .expectBody(Void.class);
-        return login(email);
-    }
-
-    private String login(String email) {
-        LoginResponse response = client.post().uri("/api/auth/login")
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(Map.of("email", email, "password", PASSWORD))
-                .exchange()
-                .expectStatus().isOk()
-                .expectBody(LoginResponse.class)
-                .returnResult()
-                .getResponseBody();
-        return response.token();
-    }
-
-    private ProjectResponse createProject(String token, String name) {
-        return client.post().uri("/api/projects")
-                .headers(h -> h.setBearerAuth(token))
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(Map.of("name", name, "description", "integration test"))
-                .exchange()
-                .expectStatus().isCreated()
-                .expectBody(ProjectResponse.class)
-                .returnResult()
-                .getResponseBody();
-    }
-
-    private TypeResponse[] types(String token, UUID projectId) {
-        return client.get().uri("/api/projects/{id}/types", projectId)
-                .headers(h -> h.setBearerAuth(token))
-                .exchange()
-                .expectStatus().isOk()
-                .expectBody(TypeResponse[].class)
-                .returnResult()
-                .getResponseBody();
-    }
-
-    private UUID typeId(TypeResponse[] types, SystemKey key) {
-        return Arrays.stream(types)
-                .filter(t -> t.systemKey() == key)
-                .findFirst().orElseThrow().id();
-    }
-
-    private DocumentResponse createDocument(String token, UUID projectId, UUID typeId,
-                                            String title, Map<String, Object> metadata,
-                                            Map<String, Object> content) {
-        Map<String, Object> body = new HashMap<>();
-        body.put("typeId", typeId);
-        body.put("title", title);
-        if (metadata != null) {
-            body.put("metadata", metadata);
-        }
-        if (content != null) {
-            body.put("content", content);
-        }
-        return client.post().uri("/api/projects/{id}/documents", projectId)
-                .headers(h -> h.setBearerAuth(token))
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(body)
-                .exchange()
-                .expectStatus().isCreated()
-                .expectBody(DocumentResponse.class)
-                .returnResult()
-                .getResponseBody();
-    }
-
-    private RestTestClient.ResponseSpec postDocument(String token, UUID projectId,
-                                                     Map<String, Object> body) {
-        return client.post().uri("/api/projects/{id}/documents", projectId)
-                .headers(h -> h.setBearerAuth(token))
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(body)
-                .exchange();
-    }
-
-    private void assertRejected(String token, UUID projectId, Map<String, Object> body,
-                                String expectedMessage) {
-        postDocument(token, projectId, body)
-                .expectStatus().isBadRequest()
-                .expectBody().jsonPath("$.error").isEqualTo(expectedMessage);
-    }
-
-    private RestTestClient.ResponseSpec get(String token, String path, Object... vars) {
-        return client.get().uri(path, vars)
-                .headers(h -> {
-                    if (token != null) {
-                        h.setBearerAuth(token);
-                    }
-                })
-                .exchange();
-    }
-
-    private RestTestClient.ResponseSpec patch(String token, String path,
-                                              Map<String, Object> body, Object... vars) {
-        return client.patch().uri(path, vars)
-                .headers(h -> h.setBearerAuth(token))
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(body)
-                .exchange();
-    }
-
-    private RestTestClient.ResponseSpec delete(String token, String path, Object... vars) {
-        return client.delete().uri(path, vars)
-                .headers(h -> h.setBearerAuth(token))
-                .exchange();
-    }
+  
 }
