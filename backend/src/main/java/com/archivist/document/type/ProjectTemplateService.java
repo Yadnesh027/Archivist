@@ -26,7 +26,8 @@ public class ProjectTemplateService {
             int fieldOrder = 0;
             for (DefaultTemplate.FieldSpec f : spec.fields()) {
                 fields.save(new DocumentTypeField(
-                        type, f.key(), f.label(), f.kind(), f.required(), f.options(), fieldOrder++));
+                        type, f.key(), f.label(), f.kind(), f.required(), f.options(),
+                        fieldOrder++, f.previewOrder()));
             }
         }
     }

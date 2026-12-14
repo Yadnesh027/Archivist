@@ -1,4 +1,3 @@
-
 package com.archivist.common;
 
 public class ValidationFailedException extends RuntimeException {

@@ -7,11 +7,11 @@ public record TypeResponse(UUID id, SystemKey systemKey, String name, boolean ha
                            int sortOrder, List<Field> fields) {
 
     public record Field(String key, String label, FieldKind kind, boolean required,
-                        List<String> options, int sortOrder) {
+                        List<String> options, int sortOrder, Integer previewOrder) {
 
         static Field from(DocumentTypeField f) {
             return new Field(f.getFieldKey(), f.getLabel(), f.getKind(), f.isRequired(),
-                    f.getOptions(), f.getSortOrder());
+                    f.getOptions(), f.getSortOrder(), f.getPreviewOrder());
         }
     }
 

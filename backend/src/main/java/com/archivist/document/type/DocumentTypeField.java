@@ -1,6 +1,16 @@
 package com.archivist.document.type;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -39,10 +49,19 @@ public class DocumentTypeField {
     @Column(name = "sort_order", nullable = false)
     private int sortOrder;
 
+    @Column(name = "preview_order")
+    private Integer previewOrder;
+
     protected DocumentTypeField() {}
 
     public DocumentTypeField(DocumentType type, String fieldKey, String label, FieldKind kind,
                              boolean required, List<String> options, int sortOrder) {
+        this(type, fieldKey, label, kind, required, options, sortOrder, null);
+    }
+
+    public DocumentTypeField(DocumentType type, String fieldKey, String label, FieldKind kind,
+                             boolean required, List<String> options, int sortOrder,
+                             Integer previewOrder) {
         this.type = type;
         this.fieldKey = fieldKey;
         this.label = label;
@@ -50,6 +69,7 @@ public class DocumentTypeField {
         this.required = required;
         this.options = options == null ? null : new ArrayList<>(options);
         this.sortOrder = sortOrder;
+        this.previewOrder = previewOrder;
     }
 
     public UUID getId() { return id; }
@@ -60,4 +80,5 @@ public class DocumentTypeField {
     public boolean isRequired() { return required; }
     public List<String> getOptions() { return options; }
     public int getSortOrder() { return sortOrder; }
+    public Integer getPreviewOrder() { return previewOrder; }
 }
